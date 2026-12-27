@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💳 Payment Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Efek cahaya latar belakang */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: #00d2ff;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            top: 10%;
+            left: 10%;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: #7b2ff7;
+            border-radius: 50%;
+            filter: blur(130px);
+            opacity: 0.4;
+            bottom: 10%;
+            right: 10%;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        /* Kartu utama */
+        .card {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 28px;
+            padding: 36px 30px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header .icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 8px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Metode pembayaran */
+        .payment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .payment-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 14px 18px;
+            transition: all 0.25s ease;
+            cursor: default;
+        }
+
+        .payment-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(4px);
+        }
+
+        .payment-item .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .payment-item .logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .logo.dana { background: linear-gradient(135deg, #118EEA, #0A5FD1); }
+        .logo.qris { background: linear-gradient(135deg, #E31E24, #B81218); }
+        .logo.gopay { background: linear-gradient(135deg, #00AA13, #007A0E); }
+
+        .payment-item .info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .payment-item .info .name {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .payment-item .info .detail {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            margin-top: 2px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.5px;
+        }
+
+        /* Badge status */
+        .badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+
+        .badge.available {
+            background: rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .badge.unavailable {
+            background: rgba(255, 80, 80, 0.15);
+            color: #ff5050;
+            border: 1px solid rgba(255, 80, 80, 0.3);
+        }
+
+        .badge.ask {
+            background: rgba(255, 200, 0, 0.15);
+            color: #ffc800;
+            border: 1px solid rgba(255, 200, 0, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .footer p {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+        }
+
+        .footer .highlight {
+            color: #00d2ff;
+            font-weight: 600;
+        }
+
+        /* Responsif */
+        @media (max-width: 480px) {
+            .card {
+                padding: 28px 20px;
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+            .payment-item {
+                padding: 12px 14px;
+            }
+            .payment-item .logo {
+                width: 34px;
+                height: 34px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- Header -->
+        <div class="header">
+            <span class="icon">💳</span>
+            <h1>Payment</h1>
+            <p>Silakan pilih metode pembayaran</p>
+        </div>
+
+        <!-- Daftar Pembayaran -->
+        <div class="payment-list">
+
+            <!-- DANA -->
+            <div class="payment-item">
+                <div class="left">
+                    <div class="logo dana">D</div>
+                    <div class="info">
+                        <span class="name">DANA</span>
+                        <span class="detail">08313558923</span>
+                    </div>
+                </div>
+                <span class="badge available">Aktif</span>
+            </div>
+
+            <!-- QRIS -->
+            <div class="payment-item">
+                <div class="left">
+                    <div class="logo qris">QR</div>
+                    <div class="info">
+                        <span class="name">QRIS</span>
+                        <span class="detail">Minta aja 😊</span>
+                    </div>
+                </div>
+                <span class="badge ask">Request</span>
+            </div>
+
+            <!-- GOPAY -->
+            <div class="payment-item">
+                <div class="left">
+                    <div class="logo gopay">G</div>
+                    <div class="info">
+                        <span class="name">GoPay</span>
+                        <span class="detail">Tidak ada</span>
+                    </div>
+                </div>
+                <span class="badge unavailable">Off</span>
+            </div>
+
+            <!-- NAMA (Kosong) -->
+            <div class="payment-item">
+                <div class="left">
+                    <div class="logo" style="background: linear-gradient(135deg, #555, #333);">?</div>
+                    <div class="info">
+                        <span class="name">Nama</span>
+                        <span class="detail">Tidak ada</span>
+                    </div>
+                </div>
+                <span class="badge unavailable">Off</span>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Hubungi admin untuk konfirmasi pembayaran <span class="highlight">✓</span></p>
+        </div>
+    </div>
+
+</body>
+</html>
